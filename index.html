@@ -263,7 +263,7 @@ body{background:radial-gradient(ellipse at 10% 0,#24085f 0,transparent 45%) fixe
 #hideAmountsBtn{width:44px;height:44px;padding:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--text)}
 #hideAmountsBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #hideAmountsBtn .slash{display:none}#hideAmountsBtn[aria-pressed="true"] .slash{display:inline}
-body.hide-amounts :is(#overviewPnl,#overviewBalance,.home-row span+span,.entry-pl,#currentBalance,#capitalNetPL,#roiPnl,#roiCapital,#total,#avgProfit,#avgLoss,#bestDay,#worstDay,.day-value){display:inline-block!important;width:5.5em;height:.8em;line-height:.8em;overflow:hidden;white-space:nowrap;vertical-align:middle;color:transparent!important;background:#7a68b8;border-radius:4px;user-select:none}
+body.hide-amounts :is(#overviewPnl,#overviewBalance,.home-line>span+span,.entry-pl,#currentBalance,#capitalNetPL,#roiPnl,#roiCapital,#total,#avgProfit,#avgLoss,#bestDay,#worstDay,.day-value){display:inline-block!important;width:5.5em;height:.8em;line-height:.8em;overflow:hidden;white-space:nowrap;vertical-align:middle;color:transparent!important;background:#7a68b8;border-radius:4px;user-select:none}
 body.hide-amounts #overviewPnl{display:block!important;margin:10px 0}
 body.hide-amounts .day-value{display:block!important;width:75%;min-width:0;height:6px;padding:0;box-sizing:border-box}
 body.hide-amounts .calendar-day{overflow:hidden}
@@ -301,6 +301,27 @@ body.fit-add #tradesView .pnl-keypad .pnl-key{height:var(--fit-key,56px)!importa
 body.fit-add #tradesView .chips{gap:5px!important;margin:4px 0!important}
 body.fit-add #tradesView .chips button{min-height:0!important;height:40px!important;padding:2px 12px!important;margin:0!important;font-size:14px!important}
 }
+.entry .entry-top,.home-line{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap}.entry-top>span,.home-line>span{white-space:nowrap;flex:none}.home-line{width:100%;min-width:0}
+.entry-note:not([hidden]),div.home-note:not([hidden]){display:flex}[hidden].entry-note,[hidden].home-note{display:none!important}
+.settings-backdrop{padding:0!important}
+.settings-panel{max-width:480px!important;height:100%;max-height:100%!important;border-radius:0!important;padding:0 16px 32px!important}
+.settings-panel>.summary{position:sticky;top:0;z-index:2;background:var(--panel);padding:16px 0 12px}
+.set-group{background:var(--panel2);border:1px solid var(--line);border-radius:16px;margin-bottom:12px}
+.set-group>summary{display:flex;align-items:center;gap:12px;padding:18px 16px;font-size:16px;font-weight:700;cursor:pointer;list-style:none}
+.set-group>summary::-webkit-details-marker{display:none}
+.set-group>summary::after{content:"›";margin-left:auto;font-size:22px;color:var(--muted)}
+.set-group[open]>summary::after{transform:rotate(90deg)}
+.set-body{padding:14px 16px 18px;border-top:1px solid var(--line)}
+.set-body .sub{margin:18px 0 8px!important;font-size:12px;letter-spacing:.05em}
+.set-body>.sub:first-child{margin-top:0!important}
+.set-body .setting-action{margin:0 0 10px!important;min-height:48px;background:var(--panel)!important}
+.set-body .mistake-add{margin:0 0 12px}
+.set-body .field{margin-bottom:14px}
+.set-body .note:empty{display:none}
+.emotion-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.emotion-face{font-size:28px;width:36px;text-align:center}
+.emotion-label{flex:1;min-width:0;overflow-wrap:anywhere}
+.emotion-row button{flex:none;width:42px!important;height:42px;min-height:0;margin:0;padding:0!important;background:var(--panel)!important;color:var(--text);border:1px solid var(--line)}
 </style>
 
 </head>
@@ -348,29 +369,36 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
 <h2 class="section-title" id="settingsTitle" style="margin:0">Settings</h2>
 <button aria-label="Close settings" id="settingsCloseBtn" style="width:38px;padding:8px;background:var(--panel2);color:var(--text);border:1px solid var(--line)" type="button">✕</button>
 </div>
-<div class="sub">FONT SIZE</div>
+<details class="set-group" name="settings"><summary><span aria-hidden="true">🔤</span>Display</summary><div class="set-body"><div class="sub">FONT SIZE</div>
 <div class="report-tabs text-size" id="textSizeChoice"><button type="button" data-size="14">14</button><button type="button" data-size="15">15</button><button type="button" data-size="16">16</button><button type="button" data-size="17">17</button><button type="button" data-size="18">18</button></div><div class="sub">KEYPAD SIZE</div><div class="report-tabs text-size" id="keySizeChoice"><button type="button" data-key-size="0">Auto</button><button type="button" data-key-size="52">1</button><button type="button" data-key-size="65">2</button><button type="button" data-key-size="78">3</button><button type="button" data-key-size="90">4</button></div>
-<div class="sub">ADD MISTAKES</div><div class="mistake-add"><input id="newMistake" type="text" maxlength="60" placeholder="e.g. No stop loss" aria-label="New mistake"><button id="addMistakeBtn" type="button">Add</button></div><div class="chips" id="savedMistakes"></div><div class="sub">ADD RISK:REWARD</div><div class="mistake-add"><span style="align-self:center;font-weight:700;white-space:nowrap">1 :</span><input id="newRR" type="text" inputmode="decimal" maxlength="6" placeholder="e.g. 2" aria-label="Reward for 1 unit of risk" style="min-width:0;flex:1"><button id="addRRBtn" type="button">Add</button></div><div class="chips" id="savedRR"></div><div class="sub">EMOTIONS</div><button class="setting-action" id="emotionToggle" type="button"></button><div class="mistake-add"><input id="newEmotionFace" type="text" maxlength="16" placeholder="😀" aria-label="Emoji" style="width:64px;flex:none;text-align:center"><input id="newEmotionName" type="text" maxlength="20" placeholder="e.g. Bored" aria-label="Emotion name" style="min-width:0;flex:1"><button id="addEmotionBtn" type="button">Add</button></div><div id="savedEmotions" style="margin-bottom:10px"></div><div class="sub">MEDITATION</div><button class="setting-action" id="meditationToggle" type="button"></button><div class="sub">APP SECURITY</div>
+</div></details>
+<details class="set-group" name="settings"><summary><span aria-hidden="true">😊</span>Emotion &amp; Meditation</summary><div class="set-body"><button class="setting-action" id="emotionToggle" type="button"></button><button class="setting-action" id="meditationToggle" type="button"></button><div class="sub">ADD EMOTION</div><div class="mistake-add"><input id="newEmotionFace" type="text" maxlength="16" placeholder="😀" aria-label="Emoji" style="width:64px;flex:none;text-align:center"><input id="newEmotionName" type="text" maxlength="20" placeholder="e.g. Bored" aria-label="Emotion name" style="min-width:0;flex:1"><button id="addEmotionBtn" type="button">Add</button></div><div id="savedEmotions" style="margin-bottom:10px"></div></div></details>
+<details class="set-group" name="settings"><summary><span aria-hidden="true">📝</span>Mistakes</summary><div class="set-body"><div class="mistake-add"><input id="newMistake" type="text" maxlength="60" placeholder="e.g. No stop loss" aria-label="New mistake"><button id="addMistakeBtn" type="button">Add</button></div><div class="chips" id="savedMistakes"></div></div></details>
+<details class="set-group" name="settings"><summary><span aria-hidden="true">⚖️</span>Risk : Reward</summary><div class="set-body"><div class="mistake-add"><span style="align-self:center;font-weight:700;white-space:nowrap">1 :</span><input id="newRR" type="text" inputmode="decimal" maxlength="6" placeholder="e.g. 2" aria-label="Reward for 1 unit of risk" style="min-width:0;flex:1"><button id="addRRBtn" type="button">Add</button></div><div class="chips" id="savedRR"></div></div></details>
+<details class="set-group" name="settings"><summary><span aria-hidden="true">🔒</span>Security</summary><div class="set-body">
 <button class="setting-action" id="lockNowBtn" type="button">🔒 Lock App</button>
 <button class="setting-action" id="changePinBtn" type="button">Change PIN</button>
 <button class="setting-action" id="fingerprintToggleBtn" type="button" aria-pressed="false">Fingerprint: OFF</button>
-<p class="note">Fingerprint unlock requires a supported device, browser and secure HTTPS connection. Your PIN remains available as backup.</p>
-<div class="sub" style="margin-top:20px">IMPORT TRADING DATA</div>
-<p class="note">Import an Excel P&amp;L report. Each realised trade is grouped by its sell date and combined into one daily journal entry.</p>
+
+</div></details>
+<details class="set-group" name="settings"><summary><span aria-hidden="true">💾</span>Data &amp; Backup</summary><div class="set-body"><div class="sub" style="margin-top:20px">IMPORT TRADING DATA</div>
+
 <input accept=".xlsx" id="tradeImportFile" type="file" style="display:none"/>
 <button class="setting-action" id="importTradesBtn" type="button">⇧ Import Excel Report</button>
 <div class="note" id="importStatus" aria-live="polite" style="margin-top:10px"></div>
 <div class="sub" style="margin-top:20px">EXPORT TRADING DATA</div><button class="setting-action" id="exportCsvBtn" type="button">⇩ Export to Excel (CSV)</button>
-<div class="sub" style="margin-top:20px">BACKUP AND RESTORE</div><p class="note">Save the backup file somewhere safe, such as your email or cloud drive. Your PIN is not included.</p><p class="note" id="folderStatus"></p><button class="setting-action" id="folderBtn" type="button">Set backup folder</button><button class="setting-action" id="backupBtn" type="button">⇩ Back up journal</button><input id="restoreFile" type="file" accept=".json,.txt,application/json,text/plain" style="display:none"><button class="setting-action" id="restoreBtn" type="button">⇧ Restore from backup</button>
-<div class="sub" style="margin-top:20px">CHART BASELINES</div>
+<div class="sub" style="margin-top:20px">BACKUP AND RESTORE</div><p class="note" id="folderStatus"></p><button class="setting-action" id="folderBtn" type="button">Set backup folder</button><button class="setting-action" id="backupBtn" type="button">⇩ Back up journal</button><input id="restoreFile" type="file" accept=".json,.txt,application/json,text/plain" style="display:none"><button class="setting-action" id="restoreBtn" type="button">⇧ Restore from backup</button>
+</div></details>
+<details class="set-group" name="settings"><summary><span aria-hidden="true">📈</span>Charts</summary><div class="set-body"><div class="sub" style="margin-top:20px">CHART BASELINES</div>
 <div class="field"><label for="pnlBaseline">PROFIT / LOSS CHART BASELINE (₹)</label><input id="pnlBaseline" type="number" step="0.01" placeholder="e.g. 0"/></div>
 <div class="field"><label for="capitalBaseline">CAPITAL / EQUITY CHART BASELINE (₹)</label><input id="capitalBaseline" type="number" step="0.01" placeholder="e.g. 50000"/></div>
 <div class="sub" style="margin-top:20px">CHART SCALE INTERVALS</div>
 <div class="field"><label for="pnlChartInterval">MONTHLY P&amp;L CHART INTERVAL (₹)</label><input id="pnlChartInterval" type="number" min="0.01" step="any" placeholder="Auto (e.g. 500 or 1000)"/></div>
 <div class="field"><label for="capitalChartInterval">EQUITY CURVE CHART INTERVAL (₹)</label><input id="capitalChartInterval" type="number" min="0.01" step="any" placeholder="Auto (e.g. 500 or 1000)"/></div>
 <button id="saveChartBaselines" type="button">Save Chart Settings</button>
-<p class="note">A dark horizontal line will mark each saved baseline on its chart.</p>
 
+
+</div></details>
 </section>
 </div>
 <section class="page-view active-page" id="dashboardView">
@@ -399,7 +427,7 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
 <button id="withdrawCapital" style="background:var(--panel2);color:var(--text);border:1px solid var(--line)" type="button">− Withdraw</button>
 </div>
 <div id="capitalHistory" style="margin-top:14px"></div>
-<p class="note">Balance = initial capital + additions − withdrawals + all-time trading P&amp;L.</p>
+
 </section>
 </div></section><section class="page-view" id="analyticsView" data-tab="summary"><div class="page-heading">Reports</div><div class="report-tabs" id="reportTabs"><button type="button" data-tab="summary" aria-pressed="true">Summary</button><button type="button" data-tab="balance" aria-pressed="false">Equity</button><button type="button" data-tab="monthly" aria-pressed="false">Monthly</button><button type="button" data-tab="discipline" aria-pressed="false">Discipline</button></div><section aria-label="Analysis period" class="card">
 <h2 class="section-title">Performance Analysis</h2>
@@ -459,14 +487,14 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
 <div class="mini-stat"><div class="sub">PROFIT FACTOR</div><strong id="profitFactor">—</strong></div>
 <div class="mini-stat"><div class="sub">MAX LOSING STREAK</div><strong id="losingStreak">0 days</strong></div>
 </div>
-</section><section aria-label="Mistake report" class="card"><h2 class="section-title">Mistakes</h2><div id="mistakeReport"></div></section><section aria-label="Discipline streak" class="card"><h2 class="section-title">Discipline Streak</h2><div class="mistake-row"><span>Current</span><strong id="streakNow"></strong></div><div class="mistake-row"><span>Best</span><strong id="streakBest"></strong></div><p class="note">Saved trading days in a row with no mistake selected, across all history.</p></section><section aria-label="Emotion report" class="card"><h2 class="section-title">Emotions</h2><div id="emotionReport"></div></section><section aria-label="Meditation streak" class="card"><h2 class="section-title">Meditation Streak</h2><div class="mistake-row"><span>Current</span><strong id="medNow"></strong></div><div class="mistake-row"><span>Best</span><strong id="medBest"></strong></div><p class="note">Saved trading days in a row with meditation marked Yes, across all history.</p><div id="meditationResults"></div></section><section aria-label="Return on investment" class="card"><h2 class="section-title">ROI</h2><div class="mistake-row"><span>Return on capital</span><strong id="roiValue">—</strong></div><div class="mistake-row"><span>Net P&amp;L</span><strong id="roiPnl"></strong></div><div class="mistake-row"><span>Capital invested</span><strong id="roiCapital"></strong></div><p class="note" id="roiNote"></p></section><section aria-label="Trade outcomes" class="card"><h2 class="section-title">Trade Outcomes</h2><div id="rrReport"></div></section><section aria-label="Weekday report" class="card"><h2 class="section-title">Weekdays</h2><div id="weekdayReport"></div></section><section aria-label="Equity curve" class="card">
+</section><section aria-label="Mistake report" class="card"><h2 class="section-title">Mistakes</h2><div id="mistakeReport"></div></section><section aria-label="Discipline streak" class="card"><h2 class="section-title">Discipline Streak</h2><div class="mistake-row"><span>Current</span><strong id="streakNow"></strong></div><div class="mistake-row"><span>Best</span><strong id="streakBest"></strong></div></section><section aria-label="Emotion report" class="card"><h2 class="section-title">Emotions</h2><div id="emotionReport"></div></section><section aria-label="Meditation streak" class="card"><h2 class="section-title">Meditation Streak</h2><div class="mistake-row"><span>Current</span><strong id="medNow"></strong></div><div class="mistake-row"><span>Best</span><strong id="medBest"></strong></div><div id="meditationResults"></div></section><section aria-label="Return on investment" class="card"><h2 class="section-title">ROI</h2><div class="mistake-row"><span>Return on capital</span><strong id="roiValue">—</strong></div><div class="mistake-row"><span>Net P&amp;L</span><strong id="roiPnl"></strong></div><div class="mistake-row"><span>Capital invested</span><strong id="roiCapital"></strong></div><p class="note" id="roiNote"></p></section><section aria-label="Trade outcomes" class="card"><h2 class="section-title">Trade Outcomes</h2><div id="rrReport"></div></section><section aria-label="Weekday report" class="card"><h2 class="section-title">Weekdays</h2><div id="weekdayReport"></div></section><section aria-label="Equity curve" class="card">
 <h2 class="section-title">Equity Curve</h2>
-<div class="chart-wrap"><canvas aria-label="Account equity balance chart starting from initial capital" height="220" id="equityChart"></canvas></div><div class="chart-point-detail" id="equityChartDetail" aria-live="polite">Tap a point on the chart to see its details.</div>
-<p class="note">Account balance starts at initial capital and changes with daily trading P&amp;L, deposits and withdrawals. Shows all available history.</p>
+<div class="chart-wrap"><canvas aria-label="Account equity balance chart starting from initial capital" height="220" id="equityChart"></canvas></div><div class="chart-point-detail" id="equityChartDetail" aria-live="polite"></div>
+
 </section><section aria-label="Monthly performance" class="card">
 <h2 class="section-title">Monthly P&amp;L Trend</h2>
-<div class="chart-subtitle">Monthly net result across your journal history</div><div class="chart-wrap"><canvas aria-label="Monthly trading profit and loss line chart" height="220" id="monthlyChart"></canvas></div><div class="chart-point-detail" id="monthlyChartDetail" aria-live="polite">Tap a point on the chart to see its details.</div>
-<p class="note">Monthly net P&amp;L across all saved trading entries.</p>
+<div class="chart-wrap"><canvas aria-label="Monthly trading profit and loss line chart" height="220" id="monthlyChart"></canvas></div><div class="chart-point-detail" id="monthlyChartDetail" aria-live="polite"></div>
+
 </section></section><section class="page-view" id="calendarView"><div class="page-heading">History</div><section aria-label="Monthly P&amp;L calendar" class="card" id="calendarSection">
 <h2 class="section-title">P&amp;L Calendar</h2>
 <div class="calendar-head">
@@ -476,7 +504,7 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
 </div>
 <div class="calendar-grid" id="calendarGrid"></div>
 <div class="calendar-legend"><span><i class="legend-dot"></i>Profit day <b id="profitDayCount">0</b></span><span><i class="legend-dot loss"></i>Loss day <b id="lossDayCount">0</b></span><span><i class="legend-dot none"></i>No entry <b id="noEntryDayCount">0</b></span></div>
-<p class="note">Select a date to open or create its journal entry.</p>
+
 </section><section class="card">
 <h2 class="section-title">Entries</h2>
 <div class="history-tools">
@@ -522,7 +550,7 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
 </section>
 </div></section>
 <div aria-live="polite" class="toast" id="entryToast" role="status"></div>
-<p class="note">Your journal is saved on this device in this browser.</p>
+
 </div>
 </main>
 <script>
@@ -1045,7 +1073,7 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
       row.append(name);return row;
     });
     if(!rows.length){const p=document.createElement('p');p.className='note';p.textContent='No saved mistakes selected in this period.';rows.push(p);}
-    else{const p=document.createElement('p');p.className='note';p.textContent='Number of times each mistake was made.';rows.push(p);}
+    
     $('mistakeReport').replaceChildren(...rows);
   }
   const shortMoney=v=>{const n=Math.round(Math.abs(v));return '₹'+(n>=100000?+(n/100000).toFixed(1)+'L':n>=10000?+(n/1000).toFixed(1)+'k':n.toLocaleString('en-IN'));};
@@ -1289,7 +1317,7 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
     $('bulkHistoryTools').style.display=selectionMode?'flex':'none';
     $('history').classList.toggle('selection-active',selectionMode);
     $('selectedHistoryCount').textContent=selectedHistory.size+' selected';
-    document.querySelectorAll('#history .entry').forEach(item=>{const chosen=selectedHistory.has(item.dataset.date);item.classList.toggle('selected',chosen);const cb=item.querySelector('.entry-select');if(cb)cb.checked=chosen;});
+    document.querySelectorAll('#history .entry').forEach(item=>{const chosen=selectedHistory.has(item.dataset.date);if(selectionMode){const a=item.querySelector('.entry-actions');if(a)a.style.display='none';}item.classList.toggle('selected',chosen);const cb=item.querySelector('.entry-select');if(cb)cb.checked=chosen;});
   }
   function selectedEntries(){return entries.filter(e=>selectedHistory.has(e.date));}
   function buildHistoryPdfBlob(items){
@@ -1342,9 +1370,9 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
       const item=document.createElement('article');item.className='entry';item.dataset.date=e.date;
       const top=document.createElement('div');top.className='entry-top';
       const date=document.createElement('span');date.className='entry-date';date.textContent=formatDate(e.date)+' · '+((e.assetType||'stock')==='commodity'?'Commodity':'Stock');
-      if(emotionName(e))date.append(emotionMark(e));if(typeof e.meditated==='boolean')date.append(' · ',medMark(e.meditated));
+      if(emotionName(e))date.append(emotionMark(e));if(typeof e.meditated==='boolean')date.append(' · ',medMark(e.meditated,e));
       const pl=document.createElement('span');pl.className='entry-pl '+(e.pl>0?'positive':e.pl<0?'negative':'');pl.textContent=(e.pl<0?'-':e.pl>0?'+':'')+money(Number(e.pl));
-      top.append(date,pl);item.append(top);
+      top.append(date,pl);item.append(top);fitLine(top);
       const selectBox=document.createElement('input');selectBox.type='checkbox';selectBox.className='entry-select';selectBox.checked=selectedHistory.has(e.date);selectBox.setAttribute('aria-label','Select '+formatDate(e.date));selectBox.tabIndex=-1;
       selectBox.addEventListener('click',ev=>{ev.stopPropagation();ev.preventDefault();if(selectionMode)toggleHistorySelection(e.date);});
       item.insertBefore(selectBox,top);
@@ -1353,7 +1381,7 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
       if(ticked){const mistake=document.createElement('div');mistake.className='entry-mistake';mistake.style.cssText='flex:1;min-width:0';mistake.textContent=ticked;line.append(mistake);}
       if(ticked||typed)item.append(line);
       if(typed){
-        const note=document.createElement('div');note.className='entry-mistake entry-note';note.textContent=typed;note.hidden=true;item.append(note);
+        const note=document.createElement('div');note.className='entry-mistake entry-note';note.textContent=typed;noteView(note,e);note.hidden=true;item.append(note);
         const noteBtn=document.createElement('button');noteBtn.type='button';noteBtn.className='entry-note-btn';noteBtn.textContent='⋯';
         noteBtn.setAttribute('aria-label','Show note for '+formatDate(e.date));noteBtn.setAttribute('aria-expanded','false');
         noteBtn.style.cssText='width:auto;margin:0 0 0 8px;padding:3px 6px;vertical-align:middle;line-height:18px;min-width:32px;text-align:center;font-size:18px;font-weight:700;color:var(--text);border-radius:8px;border:1px solid var(--line);background:transparent';
@@ -1373,11 +1401,18 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
       ['pointerup','pointercancel','pointerleave'].forEach(n=>item.addEventListener(n,stopPress));
       item.addEventListener('contextmenu',ev=>ev.preventDefault());
       item.addEventListener('click',ev=>{
-        if(ev.target.closest('button,input,select,a'))return;
+        if(ev.target.closest('button,input,select,a,[role=button]'))return;
         if(held){held=false;return;}
         if(selectionMode){toggleHistorySelection(e.date);}
-        else openEntry(e);
+        else{const show=actions.style.display==='none';document.querySelectorAll('#history .entry-actions').forEach(x=>x.style.display='none');actions.style.display=show?'flex':'none';}
       });
+      const actions=document.createElement('div');actions.className='entry-actions';actions.style.cssText='display:none;gap:8px;margin-top:10px';
+      [['Edit','',()=>openEntry(e)],
+       ['Delete','delete',()=>{if(!confirm('Delete the entry for '+formatDate(e.date)+'?'))return;entries=entries.filter(x=>x.date!==e.date);localStorage.setItem(storageKey,JSON.stringify(entries));if(editingDate===e.date)resetForm();render();}],
+       ['Select','select-entry-btn',()=>{actions.style.display='none';setHistorySelection(e.date,true);}]].forEach(([text,cls,run])=>{
+        const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls;b.addEventListener('click',ev=>{ev.stopPropagation();run();});actions.append(b);
+      });
+      item.append(actions);
       history.append(item);
     });
     refreshHistorySelectionUI();
@@ -1405,23 +1440,56 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
   const emotionAsk=()=>{try{return localStorage.getItem(emotionOnKey)!=='0';}catch(e){return true;}};
   // An entry keeps its own name, so removing an emotion from the list does not blank old trades
   const emotionName=e=>e.emotion?(e.emotionName||(defaultEmotions.find(x=>x[0]===e.emotion)||[])[1]||''):'';
+  function fitLine(row){let width=0;new ResizeObserver(()=>requestAnimationFrame(()=>{if(row.clientWidth===width)return;width=row.clientWidth;const parts=[...row.children];parts.forEach(x=>x.style.zoom='');let k=1;while(width&&row.scrollWidth>width&&k>.6){k-=.05;parts.forEach(x=>x.style.zoom=k);}})).observe(row);}
+  function noteView(note,e){
+    const text=document.createElement('span');text.textContent=note.textContent;text.style.cssText='flex:1;min-width:0;text-align:left';
+    const b=document.createElement('span');b.textContent='✏️';b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-label','Edit note for '+formatDate(e.date));
+    b.style.cssText='flex:none;cursor:pointer;padding:4px 8px;border:1px solid var(--line);border-radius:8px';
+    const go=ev=>{ev.preventDefault();ev.stopPropagation();editNote(e);};b.addEventListener('click',go);b.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')go(ev);});
+    note.textContent='';note.append(text,b);note.style.alignItems='flex-start';note.style.gap='8px';
+    note.addEventListener('click',ev=>{ev.stopPropagation();ev.preventDefault();hideBubble();});
+  }
+  function editNote(e){
+    const o=document.createElement('div');o.id='noteEditor';o.setAttribute('role','dialog');o.setAttribute('aria-label','Edit note');
+    o.style.cssText='position:fixed;inset:0;z-index:99998;background:#000c;display:flex;align-items:flex-start;justify-content:center;padding:15dvh 16px 16px';
+    const box=document.createElement('div');box.style.cssText='width:100%;max-width:360px;background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:16px';
+    const title=document.createElement('strong');title.textContent='Note · '+formatDate(e.date);
+    const area=document.createElement('textarea');area.value=e.mistake||'';area.rows=4;area.setAttribute('aria-label','Note');if($('mistake').maxLength>0)area.maxLength=$('mistake').maxLength;
+    area.style.cssText='display:block;width:100%;box-sizing:border-box;margin:12px 0';
+    const close=()=>window.history.back();
+    const save=document.createElement('button');save.type='button';save.textContent='Save';save.style.cssText='width:100%;margin-bottom:8px';
+    save.addEventListener('click',()=>{
+      const value=area.value.trim(),before=entries;
+      entries=entries.map(x=>x.date===e.date?{...x,mistake:value}:x);
+      try{localStorage.setItem(storageKey,JSON.stringify(entries));}catch(err){entries=before;alert('Could not save. Check your browser storage settings.');return;}
+      if(editingDate===e.date)$('mistake').value=value;
+      render();close();
+    });
+    const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.style.cssText='width:100%;background:transparent;color:var(--muted);border:1px solid var(--line)';cancel.addEventListener('click',close);
+    box.append(title,area,save,cancel);o.append(box);document.body.append(o);
+    window.history.pushState({...window.history.state,tradeJournalEmotion:true},'');
+    const onBack=ev=>{ev.stopImmediatePropagation();window.removeEventListener('popstate',onBack,true);o.remove();};
+    window.addEventListener('popstate',onBack,true);
+    area.focus();
+  }
   function hideBubble(){const b=document.getElementById('tipBubble');if(b){clearTimeout(b.timer);b.remove();}}
-  function showBubble(anchor,text){
+  function showBubble(anchor,text,edit){
     hideBubble();
     const b=document.createElement('div');b.id='tipBubble';b.setAttribute('role','status');b.textContent=text;
     b.style.cssText='position:fixed;z-index:100000;background:#fff;color:#171226;font-size:13px;font-weight:600;line-height:1.3;padding:7px 12px;border-radius:14px;box-shadow:0 4px 14px #0008;white-space:nowrap;pointer-events:none';
+    if(edit){const pen=document.createElement('button');pen.type='button';pen.textContent='✏️';pen.setAttribute('aria-label','Edit '+text);pen.style.cssText='width:auto;margin:0 0 0 8px;padding:2px 8px;border:1px solid #c9c2e8;border-radius:8px;background:transparent;vertical-align:middle;pointer-events:auto';pen.addEventListener('click',ev=>{ev.stopPropagation();hideBubble();edit();});b.append(pen);}
     const tail=document.createElement('span');b.append(tail);document.body.append(b);
     const r=anchor.getBoundingClientRect(),mid=r.left+r.width/2,w=b.offsetWidth,h=b.offsetHeight;
     const left=Math.max(8,Math.min(mid-w/2,document.documentElement.clientWidth-w-8)),above=r.top-h-10>=8;
     b.style.left=left+'px';b.style.top=(above?r.top-h-10:r.bottom+10)+'px';
     tail.style.cssText='position:absolute;width:10px;height:10px;background:#fff;transform:rotate(45deg);left:'+(mid-left-5)+'px;'+(above?'bottom:-4px':'top:-4px');
-    b.timer=setTimeout(hideBubble,2000);
+    b.timer=setTimeout(hideBubble,edit?4000:2000);
   }
   document.addEventListener('click',hideBubble);document.addEventListener('scroll',hideBubble,true);
-  function tapTag(content,text){const x=document.createElement('span');x.append(content);x.tabIndex=0;x.setAttribute('role','button');x.setAttribute('aria-label',text);x.style.cssText='display:inline-block;cursor:pointer;padding:0 2px';const show=ev=>{ev.preventDefault();ev.stopPropagation();showBubble(x,text);};x.addEventListener('click',show);x.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')show(ev);});return x;}
-  const emotionTag=(face,name)=>tapTag(face,name);
-  function medMark(v){return tapTag(v?'🧘':noMed(),v?'Meditated':'No meditation');}
-  function emotionMark(e){const x=document.createElement('span');x.append(' · ',emotionTag(e.emotion,emotionName(e)));return x;}
+  function tapTag(content,text,edit){const x=document.createElement('span');x.append(content);x.tabIndex=0;x.setAttribute('role','button');x.setAttribute('aria-label',text);x.style.cssText='display:inline-block;cursor:pointer;padding:0 2px';const show=ev=>{ev.preventDefault();ev.stopPropagation();showBubble(x,text,edit);};x.addEventListener('click',show);x.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')show(ev);});return x;}
+  const emotionTag=(face,name,edit)=>tapTag(face,name,edit);
+  function medMark(v,e){return tapTag(v?'🧘':noMed(),v?'Meditated':'No meditation',e&&(()=>askEmotion(e,'meditation')));}
+  function emotionMark(e){const x=document.createElement('span');x.append(' · ',emotionTag(e.emotion,emotionName(e),()=>askEmotion(e,'emotion')));return x;}
   function storeEmotions(list){
     try{localStorage.setItem(emotionKey,JSON.stringify(list));}catch(e){alert('Could not save. Check your browser storage settings.');return false;}
     emotions=list;renderEmotionSettings();return true;
@@ -1434,12 +1502,11 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
     $('addEmotionBtn').textContent=editingEmotion?'Save':'Add';
     $('savedEmotions').replaceChildren(...emotions.map(([face,name])=>{
       const row=document.createElement('div');row.className='mistake-row';row.style.alignItems='center';
-      const label=document.createElement('span');label.textContent=face+' '+name;label.style.cssText='flex:1;min-width:0';
-      row.append(label);
-      [['Edit','Edit '+name,()=>{editingEmotion=face;$('newEmotionFace').value=face;$('newEmotionName').value=name;renderEmotionSettings();$('newEmotionName').focus();}],
+      row.className='emotion-row';const icon=document.createElement('span');icon.textContent=face;icon.className='emotion-face';const label=document.createElement('span');label.textContent=name;label.className='emotion-label';
+      row.append(icon,label);
+      [['✏️','Edit '+name,()=>{editingEmotion=face;$('newEmotionFace').value=face;$('newEmotionName').value=name;renderEmotionSettings();$('newEmotionName').focus();}],
        ['✕','Remove '+name,()=>{if(!confirm('Remove "'+name+'"? Past trades keep it.'))return;if(editingEmotion===face)clearEmotionForm();storeEmotions(emotions.filter(x=>x[0]!==face));}]].forEach(([text,aria,run])=>{
         const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-label',aria);
-        b.style.cssText='width:auto;min-height:36px;padding:4px 12px;background:transparent;color:var(--text);border:1px solid var(--line)';
         b.addEventListener('click',run);row.append(b);
       });
       return row;
@@ -1468,8 +1535,8 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
   $('addEmotionBtn').addEventListener('click',saveEmotion);
   $('newEmotionName').addEventListener('keydown',e=>{if(e.key==='Enter')saveEmotion();});
   // Shown after an entry is saved: one tap records the emotion, Skip or Back leaves it as it was
-  function askEmotion(entry){
-    const feel=emotionAsk()&&emotions.length>0,med=meditationAsk();
+  function askEmotion(entry,only){
+    const feel=(only?only==='emotion':emotionAsk())&&emotions.length>0,med=only?only==='meditation':meditationAsk();
     if(!feel&&!med)return;
     const both=feel&&med,answer={};
     const o=document.createElement('div');o.id='emotionPicker';o.setAttribute('role','dialog');o.setAttribute('aria-label','After your entry');
@@ -1487,7 +1554,6 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
       close();
     };
     const paint=(b,on)=>{b.setAttribute('aria-pressed',String(on));b.style.borderColor=on?'#b23cff':'var(--line)';b.style.background=on?'#4b1d95':'transparent';};
-    let timer;
     // one question saves on tap; with two, pick both and press Done
     const question=(text,columns,options)=>{
       const title=document.createElement('strong');title.textContent=text;
@@ -1495,17 +1561,17 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
       options.forEach(o=>{
         const b=document.createElement('button');b.type='button';
         b.style.cssText='width:100%;min-width:0;padding:8px 0;border-radius:12px;color:var(--text);border:2px solid';
-        b.append(...o.content);paint(b,o.selected);if(o.label)b.setAttribute('aria-label',o.label);
-        b.addEventListener('click',ev=>{ev.stopPropagation();if(o.label)showBubble(b,o.label);Object.assign(answer,o.value);grid.querySelectorAll('button').forEach(x=>paint(x,x===b));if(!both){clearTimeout(timer);if(o.label)timer=setTimeout(()=>{if(box.isConnected){hideBubble();save();}},800);else save();}});
+        b.append(...o.content);paint(b,o.selected);
+        b.addEventListener('click',()=>{Object.assign(answer,o.value);grid.querySelectorAll('button').forEach(x=>paint(x,x===b));if(!both)save();});
         grid.append(b);
       });
       box.append(title,grid);
     };
     const part=(text,css)=>{const x=document.createElement('span');x.textContent=text;x.style.cssText=css;return x;};
-    if(feel)question('Emotion during the trade?',4,emotions.map(([face,name])=>({selected:entry.emotion===face,value:{emotion:face,emotionName:name},label:name,content:[part(face,'display:block;font-size:30px;line-height:1.3')]})));
+    if(feel)question('Emotion during the trade?',4,emotions.map(([face,name])=>({selected:entry.emotion===face,value:{emotion:face,emotionName:name},content:[part(face,'display:block;font-size:30px;line-height:1.3'),part(name,'display:block;font-size:11px;overflow-wrap:anywhere')]})));
     if(med)question('Meditated today?',2,[['🧘 Yes',true],['No',false]].map(([text,v])=>({selected:entry.meditated===v,value:{meditated:v},content:v?[text]:[noMed(),' '+text]})));
     if(both){const done=document.createElement('button');done.type='button';done.textContent='Done';done.style.cssText='width:100%;margin-bottom:8px';done.addEventListener('click',save);box.append(done);}
-    const skip=document.createElement('button');skip.type='button';skip.textContent='Skip';skip.addEventListener('click',close);
+    const skip=document.createElement('button');skip.type='button';skip.textContent=only?'Cancel':'Skip';skip.addEventListener('click',close);
     skip.style.cssText='width:100%;background:transparent;color:var(--muted);border:1px solid var(--line)';
     box.append(skip);o.append(box);document.body.append(o);
     window.history.pushState({...window.history.state,tradeJournalEmotion:true},'');
@@ -1581,7 +1647,7 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
     try{localStorage.setItem(storageKey,JSON.stringify(entries));}
     catch(e){alert('Could not save. Check your browser storage settings.');return;}
     saveShot(date,editingDate||date,!wasUpdate).then(markShots);
-    resetForm();render();showEntryToast(entry,wasUpdate);askEmotion(entry);
+    resetForm();render();showEntryToast(entry,wasUpdate);if(!wasUpdate)askEmotion(entry);
   });
   $('periodSelect').addEventListener('change',()=>{
     $('customRange').style.display=$('periodSelect').value==='custom'?'grid':'none';
@@ -1723,7 +1789,7 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
     }
     if(page==='analytics') requestAnimationFrame(()=>renderCharts(getPeriodEntries()));
     if(page==='calendar') requestAnimationFrame(renderCalendar);
-    window.scrollTo({top:0,behavior:'smooth'});
+    window.scrollTo({top:0,behavior:'instant'});
   }
   // Android Back / browser Back returns to the previous journal section instead of closing the app.
   try{window.history.replaceState({tradeJournalPage:'dashboard'},'',window.location.href); }catch(e){}
@@ -1778,9 +1844,9 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
     if(!recent.length){const p=document.createElement('p');p.className='note';p.textContent='No trades yet. Add your first one.';list.append(p);}
     recent.forEach(e=>{
       const n=Number(e.pl), row=document.createElement('button'); row.type='button'; row.className='home-card home-row';
-      const d=document.createElement('span'); d.textContent=formatDate(e.date);if(emotionName(e))d.append(emotionMark(e));if(typeof e.meditated==='boolean')d.append(' · ',medMark(e.meditated));
+      const d=document.createElement('span'); d.textContent=formatDate(e.date);if(emotionName(e))d.append(emotionMark(e));if(typeof e.meditated==='boolean')d.append(' · ',medMark(e.meditated,e));
       const v=document.createElement('span'); v.className=n>0?'positive':n<0?'negative':''; v.textContent=(n<0?'-':n>0?'+':'')+money(n);
-      row.append(d,v);
+      const first=document.createElement('span');first.className='home-line';first.append(d,v);row.append(first);fitLine(first);
       const line=document.createElement('div');line.className='home-note';line.style.cssText='display:flex;align-items:flex-end;gap:8px';
       const tick=document.createElement('span');tick.style.cssText='flex:1;min-width:0;text-align:left';tick.textContent=tickedText(e);line.append(tick);
       if(tickedText(e)||(e.mistake||'').trim())row.append(line);
@@ -1789,7 +1855,7 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
         const sym=document.createElement('span');sym.textContent='⋯';sym.tabIndex=0;sym.setAttribute('role','button');
         sym.setAttribute('aria-label','Show note for '+formatDate(e.date));sym.setAttribute('aria-expanded','false');
         sym.style.cssText='display:inline-block;margin-left:8px;padding:3px 6px;vertical-align:middle;line-height:18px;min-width:32px;text-align:center;font-size:18px;font-weight:700;color:var(--text);border-radius:8px;border:1px solid var(--line)';
-        const note=document.createElement('div');note.className='home-note';note.textContent=typed;note.hidden=true;
+        const note=document.createElement('div');note.className='home-note';note.textContent=typed;noteView(note,e);note.hidden=true;
         const toggle=ev=>{ev.stopPropagation();ev.preventDefault();note.hidden=!note.hidden;sym.setAttribute('aria-expanded',String(!note.hidden));};
         sym.addEventListener('click',toggle);sym.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' ')toggle(ev);});
         sym.style.marginLeft='auto';line.append(sym);row.append(note);

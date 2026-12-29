@@ -1,4 +1,4 @@
-const CACHE_NAME = 'trade-journal-pwa-v92';
+const CACHE_NAME = 'trade-journal-pwa-v100';
 const APP_FILES = ['./','./index.html','./manifest-v15.webmanifest','./icon-192-v34.png','./icon-512-v34.png','./app-logo.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
