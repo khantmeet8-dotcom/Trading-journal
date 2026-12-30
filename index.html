@@ -389,6 +389,7 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
 <div class="sub" style="margin-top:20px">EXPORT TRADING DATA</div><button class="setting-action" id="exportCsvBtn" type="button">⇩ Export to Excel (CSV)</button>
 <div class="sub" style="margin-top:20px">BACKUP AND RESTORE</div><p class="note" id="folderStatus"></p><button class="setting-action" id="folderBtn" type="button">Set backup folder</button><button class="setting-action" id="backupBtn" type="button">⇩ Back up journal</button><input id="restoreFile" type="file" accept=".json,.txt,application/json,text/plain" style="display:none"><button class="setting-action" id="restoreBtn" type="button">⇧ Restore from backup</button>
 </div></details>
+<details class="set-group" name="settings"><summary><span aria-hidden="true">💰</span>Capital</summary><div class="set-body"><button class="setting-action" id="sharedCapitalToggle" type="button"></button></div></details>
 <details class="set-group" name="settings"><summary><span aria-hidden="true">📈</span>Charts</summary><div class="set-body"><div class="sub" style="margin-top:20px">CHART BASELINES</div>
 <div class="field"><label for="pnlBaseline">PROFIT / LOSS CHART BASELINE (₹)</label><input id="pnlBaseline" type="number" step="0.01" placeholder="e.g. 0"/></div>
 <div class="field"><label for="capitalBaseline">CAPITAL / EQUITY CHART BASELINE (₹)</label><input id="capitalBaseline" type="number" step="0.01" placeholder="e.g. 50000"/></div>
@@ -556,7 +557,18 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
 <script>
 (function(){
   const $ = id => document.getElementById(id);
-  const storageKey = 'simpleTradeJournal_v1';
+  const mainKey='simpleTradeJournal_v1',strategyListKey='tradeJournal_strategies_v1',strategyActiveKey='tradeJournal_activeStrategy_v1';
+  const readJson=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:d;}catch(e){return d;}};
+  let strategies=readJson(strategyListKey,[['main','Main']]);
+  let activeStrategy=localStorage.getItem(strategyActiveKey);if(!strategies.some(x=>x[0]===activeStrategy))activeStrategy='main';
+  const keyFor=id=>id==='main'?mainKey:mainKey+'::'+id;
+  let storageKey=keyFor(activeStrategy);
+  const capitalBase='simpleTradeJournal_capital_v1',sharedCapitalKey='tradeJournal_sharedCapital_v1';
+  const sharedCapital=()=>localStorage.getItem(sharedCapitalKey)!=='0';
+  const capitalKeyFor=id=>sharedCapital()||id==='main'?capitalBase:capitalBase+'::'+id;
+  const balanceExtra=()=>sharedCapital()?otherEntries():[];
+  const shotKey=(date,id=activeStrategy)=>id==='main'?date:id+'|'+date;
+  const otherEntries=()=>strategies.filter(x=>x[0]!==activeStrategy).flatMap(x=>readJson(keyFor(x[0]),[]));
   const pinStorageKey = 'simpleTradeJournal_pin_v1';
   const biometricStorageKey = 'simpleTradeJournal_biometric_credential_v1';
   const biometricEnabledKey='simpleTradeJournal_biometric_enabled_v1';
@@ -889,7 +901,7 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
   function loadShot(date){
     const d={items:[],changed:false,failed:false,ready:Promise.resolve()};
     shotDraft=d;$('shotFile').value='';showShots();
-    if(date)d.ready=shotDb('readonly',st=>st.get(date)).then(v=>{d.items=shotItems(v);if(shotDraft===d)showShots();}).catch(()=>{d.failed=true;});
+    if(date)d.ready=shotDb('readonly',st=>st.get(shotKey(date))).then(v=>{d.items=shotItems(v);if(shotDraft===d)showShots();}).catch(()=>{d.failed=true;});
   }
   function shrinkShot(file){
     return new Promise((res,rej)=>{
@@ -917,10 +929,10 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
       await d.ready;
       let value;
       if(d.changed)value=d.items;
-      else if(oldDate!==date)value=await shotDb('readonly',st=>st.get(oldDate))||(isNew?null:undefined);
+      else if(oldDate!==date)value=await shotDb('readonly',st=>st.get(shotKey(oldDate)))||(isNew?null:undefined);
       else if(isNew)value=null;
       if(value&&!shotItems(value).length)value=null;
-      await shotDb('readwrite',st=>{if(value)st.put(value,date);else if(value===null)st.delete(date);if(oldDate!==date)st.delete(oldDate);});
+      await shotDb('readwrite',st=>{if(value)st.put(value,shotKey(date));else if(value===null)st.delete(shotKey(date));if(oldDate!==date)st.delete(shotKey(oldDate));});
     }catch(e){alert('The trade was saved, but the photos were not.');}
   }
   function viewShot(list,start=0){
@@ -952,13 +964,13 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
       const has=new Set(keys);
       document.querySelectorAll('#history .entry').forEach(item=>{
         const date=item.dataset.date,old=item.querySelector('.entry-shot');
-        if(!has.has(date)){if(old)old.remove();return;}
+        if(!has.has(shotKey(date))){if(old)old.remove();return;}
         if(old)return;
         const btn=document.createElement('button');btn.type='button';btn.className='entry-shot';
         btn.setAttribute('aria-label','View photos for '+formatDate(date));
         btn.style.cssText='width:auto;margin:0 0 0 8px;padding:3px 6px;vertical-align:middle;line-height:0;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--text)';
         btn.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
-        btn.addEventListener('click',ev=>{ev.stopPropagation();shotDb('readonly',st=>st.get(date)).then(v=>{const list=shotItems(v);if(list.length)viewShot(list);}).catch(()=>alert('The photos could not be opened.'));});
+        btn.addEventListener('click',ev=>{ev.stopPropagation();shotDb('readonly',st=>st.get(shotKey(date))).then(v=>{const list=shotItems(v);if(list.length)viewShot(list);}).catch(()=>alert('The photos could not be opened.'));});
         item.querySelector('.entry-date').append(btn);
       });
     }).catch(()=>{});
@@ -970,7 +982,7 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
     let med=0,medTop=0;
     [...entries].sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>{med=e.meditated===true?med+1:0;medTop=Math.max(medTop,med);});
     $('medNow').textContent=med+(med===1?' day':' days');$('medBest').textContent=medTop+(medTop===1?' day':' days');
-    if(entries.length){const keep=new Set(entries.map(e=>e.date));shotDb('readwrite',st=>{st.getAllKeys().onsuccess=ev=>ev.target.result.forEach(k=>{if(!keep.has(k))st.delete(k);});}).catch(()=>{});}
+    const all=strategies.flatMap(x=>readJson(keyFor(x[0]),[]).map(e=>shotKey(e.date,x[0])));if(all.length){const keep=new Set(all);shotDb('readwrite',st=>{st.getAllKeys().onsuccess=ev=>ev.target.result.forEach(k=>{if(!keep.has(k))st.delete(k);});}).catch(()=>{});}
   }
   function renderRRReport(list){
     const isBE=e=>e.riskReward==='Breakeven'||Number(e.pl)===0,wins=list.filter(e=>!isBE(e)&&Number(e.pl)>0),counts=new Map();
@@ -1009,7 +1021,7 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
     if(!rows.length){const p=document.createElement('p');p.className='note';p.textContent='No trades in this period.';rows.push(p);}
     $('weekdayReport').replaceChildren(...rows);
   }
-  const backupKeys=()=>[storageKey,capitalStorageKey,mistakeListKey,rrListKey,'tradeJournal_emotions_v1','tradeJournal_emotionAsk_v1','tradeJournal_meditationAsk_v1','tradeJournal_chartBaselines_v1','tradeJournal_chartIntervals_v1'];
+  const backupKeys=(list=strategies)=>[strategyListKey,...list.map(x=>keyFor(x[0])).filter(k=>k!==mainKey),mainKey,capitalBase,...list.filter(x=>x[0]!=='main').map(x=>capitalBase+'::'+x[0]),sharedCapitalKey,mistakeListKey,rrListKey,'tradeJournal_emotions_v1','tradeJournal_emotionAsk_v1','tradeJournal_meditationAsk_v1','tradeJournal_chartBaselines_v1','tradeJournal_chartIntervals_v1'];
   let backupDir=null;
   function folderDb(mode,run){
     return new Promise((res,rej)=>{
@@ -1032,7 +1044,7 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
   }
   async function backupData(){
     const data={};backupKeys().forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v;});
-    if(!data[storageKey])data[storageKey]=JSON.stringify(entries);
+    if(!data[mainKey])data[mainKey]='[]';
     const shots={};
     try{await shotDb('readonly',st=>{st.openCursor().onsuccess=ev=>{const c=ev.target.result;if(c){shots[c.key]=c.value;c.continue();}};});}catch(e){alert('Screenshots could not be read, so this backup does not include them.');}
     const text=JSON.stringify({app:'trade-journal',version:1,data,shots});
@@ -1052,14 +1064,14 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
   async function restoreData(file){
     let data,trades,shots;
     try{
-      const b=JSON.parse(await file.text());data=b.data;shots=b.shots;trades=JSON.parse(data[storageKey]);
+      const b=JSON.parse(await file.text());data=b.data;shots=b.shots;trades=JSON.parse(data[mainKey]);
       if(b.app!=='trade-journal'||!Array.isArray(trades)||!trades.every(e=>e&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&Number.isFinite(Number(e.pl))))throw 0;
-      backupKeys().forEach(k=>{if(k in data)JSON.parse(data[k]);});
+      var keys=[...new Set([...backupKeys(),...backupKeys(data[strategyListKey]?JSON.parse(data[strategyListKey]):[['main','Main']])])];keys.forEach(k=>{if(k in data)JSON.parse(data[k]);});
     }catch(e){alert('This is not a valid journal backup file.');return;}
     if(!confirm('Replace the journal on this device with the backup ('+trades.length+' trading days)?'))return;
-    const old=backupKeys().map(k=>[k,localStorage.getItem(k)]);
+    const old=keys.map(k=>[k,localStorage.getItem(k)]);
     const put=(k,v)=>v==null?localStorage.removeItem(k):localStorage.setItem(k,v);
-    try{backupKeys().forEach(k=>put(k,data[k]));}
+    try{keys.forEach(k=>put(k,data[k]));}
     catch(e){old.forEach(([k,v])=>put(k,v));alert('Could not restore. Check your browser storage settings.');return;}
     if(shots){try{await shotDb('readwrite',st=>{st.clear();Object.entries(shots).forEach(([k,v])=>{if(shotItems(v).length)st.put(v,k);});});markShots();}catch(e){alert('Trades were restored, but screenshots were not.');}}
     location.reload();
@@ -1082,8 +1094,11 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
     const [y,m,d]=s.split('-').map(Number);
     return new Date(y,m-1,d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
   };
-  const capitalStorageKey = 'simpleTradeJournal_capital_v1';
-  let capitalData = { initial: 0, transactions: [] };
+  let capitalStorageKey=capitalBase;
+  let capitalData;
+  function loadCapital(){
+  capitalStorageKey=capitalKeyFor(activeStrategy);
+  capitalData = { initial: 0, transactions: [] };
   try {
     const savedCapital = JSON.parse(localStorage.getItem(capitalStorageKey) || 'null');
     if(savedCapital && typeof savedCapital === 'object') {
@@ -1093,6 +1108,8 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
       };
     }
   } catch(e) {}
+  }
+  loadCapital();
 
   function saveCapitalData(){
     try { localStorage.setItem(capitalStorageKey, JSON.stringify(capitalData)); return true; }
@@ -1118,7 +1135,7 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
     return entries.filter(e => (!from || e.date >= from) && (!to || e.date <= to));
   }
   function renderCapital(){
-    const allPL = entries.reduce((sum,e)=>sum+Number(e.pl||0),0);
+    const allPL = [...entries,...balanceExtra()].reduce((sum,e)=>sum+Number(e.pl||0),0);
     const movements = capitalData.transactions.reduce((sum,t)=>sum+(t.type==='add'?1:-1)*Number(t.amount||0),0);
     const balance = capitalData.initial + movements + allPL;
     $('currentBalance').textContent=(balance<0?'-':'')+money(balance);
@@ -1231,13 +1248,13 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
     // Equity is the actual account balance: initial capital plus dated cash movements and trading P&L.
     const initial = Math.max(0, Number(capitalData.initial) || 0);
     const eventDates = new Set();
-    entries.forEach(e=>{if(e.date)eventDates.add(e.date);});
+    [...entries,...balanceExtra()].forEach(e=>{if(e.date)eventDates.add(e.date);});
     capitalData.transactions.forEach(t=>{if(t.date)eventDates.add(t.date);});
     const dates=[...eventDates].sort();
     const points=[{value:initial,label:'Start',detailHtml:`<strong>Starting capital</strong> · ${money(initial)}`}];
     let balance=initial;
     dates.forEach(date=>{
-      const dayPL=entries.filter(e=>e.date===date).reduce((sum,e)=>sum+Number(e.pl||0),0);
+      const dayPL=[...entries,...balanceExtra()].filter(e=>e.date===date).reduce((sum,e)=>sum+Number(e.pl||0),0);
       const cash=capitalData.transactions.filter(t=>t.date===date).reduce((sum,t)=>sum+(t.type==='add'?1:-1)*Number(t.amount||0),0);
       balance += dayPL + cash;
       points.push({value:balance,label:date.slice(5),detailHtml:`<strong>${formatDate(date)}</strong><br/>Daily P&amp;L: ${money(dayPL)} · Capital added/withdrawn: ${money(cash)}<br/>Closing balance: ${money(balance)}`});
@@ -1472,6 +1489,52 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
     window.addEventListener('popstate',onBack,true);
     area.focus();
   }
+  function switchStrategy(id){
+    activeStrategy=id;localStorage.setItem(strategyActiveKey,id);storageKey=keyFor(id);
+    entries=readJson(storageKey,[]);loadCapital();selectedHistory.clear();selectionMode=false;resetForm();render();renderStrategyTabs();
+  }
+  function renderStrategyTabs(){
+    let bar=document.getElementById('strategyTabs');
+    if(!bar){bar=document.createElement('div');bar.id='strategyTabs';bar.style.cssText='display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px';['touchstart','touchend'].forEach(t=>bar.addEventListener(t,ev=>ev.stopPropagation(),{passive:true}));document.querySelector('.main-content').prepend(bar);}
+    const tab=(text,on,run)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-pressed',String(on));b.style.cssText='flex:none;width:auto;min-height:40px;margin:0;padding:6px 16px;border-radius:20px;border:1px solid var(--line);color:var(--text);background:'+(on?'#7c14f0':'var(--panel2)');b.addEventListener('click',run);return b;};
+    const save=()=>localStorage.setItem(strategyListKey,JSON.stringify(strategies));
+    bar.replaceChildren(...strategies.map(([id,name])=>tab(name,id===activeStrategy,()=>{
+      if(id!==activeStrategy){switchStrategy(id);return;}
+      const remove=id!=='main'&&!entries.length?()=>{strategies=strategies.filter(x=>x[0]!==id);localStorage.removeItem(capitalBase+'::'+id);save();switchStrategy('main');}:null;
+      strategyDialog('Rename strategy',name,next=>{strategies=strategies.map(x=>x[0]===id?[id,next]:x);save();renderStrategyTabs();},remove);
+    })),tab('＋',false,()=>strategyDialog('New strategy','',name=>{
+      const id='s'+Date.now();strategies=[...strategies,[id,name]];save();switchStrategy(id);
+    })));
+  }
+  function strategyDialog(title,value,onSave,onDelete){
+    const o=document.createElement('div');o.id='strategyDialog';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',title);
+    o.style.cssText='position:fixed;inset:0;z-index:99998;background:#05021ad9;display:flex;align-items:flex-start;justify-content:center;padding:18dvh 20px 20px';
+    const box=document.createElement('div');box.style.cssText='width:100%;max-width:340px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 18px 50px #000a';
+    const head=document.createElement('h2');head.textContent=title;head.style.cssText='margin:0 0 16px;font-size:19px;text-align:center';
+    const input=document.createElement('input');input.type='text';input.maxLength=20;input.value=value;input.placeholder='e.g. Breakout';input.setAttribute('aria-label','Strategy name');input.autocomplete='off';
+    input.style.cssText='display:block;width:100%;box-sizing:border-box;margin:0 0 16px';
+    const row=document.createElement('div');row.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
+    const button=(text,style,run)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.style.cssText='width:100%;min-height:46px;margin:0;border-radius:13px;'+style;b.addEventListener('click',run);return b;};
+    const close=()=>window.history.back();
+    const submit=()=>{const name=input.value.trim();if(!name){input.focus();return;}if(!o.isConnected)return;o.remove();onSave(name);close();};
+    input.addEventListener('keydown',ev=>{if(ev.key==='Enter')submit();});
+    row.append(button('Cancel','background:var(--panel2);color:var(--text);border:1px solid var(--line)',close),button(value?'Save':'Add','background:#7c14f0;color:#fff;border:0',submit));
+    box.append(head,input,row);
+    if(onDelete)box.append(button('Delete strategy','margin-top:10px;background:transparent;color:var(--red);border:0',()=>{o.remove();onDelete();close();}));
+    o.append(box);document.body.append(o);
+    window.history.pushState({...window.history.state,tradeJournalEmotion:true},'');
+    const onBack=ev=>{ev.stopImmediatePropagation();window.removeEventListener('popstate',onBack,true);o.remove();};
+    window.addEventListener('popstate',onBack,true);
+    input.focus();
+  }
+  function renderSharedCapital(){
+    const b=$('sharedCapitalToggle'),on=sharedCapital();
+    b.textContent='Same capital for all strategies: '+(on?'ON':'OFF');b.setAttribute('aria-pressed',String(on));
+  }
+  $('sharedCapitalToggle').addEventListener('click',()=>{
+    try{localStorage.setItem(sharedCapitalKey,sharedCapital()?'0':'1');}catch(e){alert('Could not save. Check your browser storage settings.');return;}
+    loadCapital();render();renderSharedCapital();
+  });
   function hideBubble(){const b=document.getElementById('tipBubble');if(b){clearTimeout(b.timer);b.remove();}}
   function showBubble(anchor,text,edit){
     hideBubble();
@@ -1817,7 +1880,7 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
   function updateOverview(){
     const periodEntries=getPeriodEntries();
     const pnl=periodEntries.reduce((sum,e)=>sum+Number(e.pl||0),0);
-    const totalAll=entries.reduce((sum,e)=>sum+Number(e.pl||0),0);
+    const totalAll=[...entries,...balanceExtra()].reduce((sum,e)=>sum+Number(e.pl||0),0);
     const moves=capitalData.transactions.reduce((sum,t)=>sum+(t.type==='add'?1:-1)*Number(t.amount||0),0);
     const balance=capitalData.initial+moves+totalAll;
     $('overviewPnl').textContent=(pnl<0?'-':pnl>0?'+':'')+money(pnl);
@@ -1990,7 +2053,7 @@ body.fit-add #tradesView .chips button{min-height:0!important;height:40px!import
     try{localStorage.setItem(storageKey,JSON.stringify(left));}catch(e){alert('Could not delete. Check your browser storage settings.');return;}
     entries=left;resetForm();$('editStatus').style.display='none';$('saveBtn').textContent='Save Entry';render();navigateToPage('dashboard');
   });
-  renderSavedMistakes();renderPicks();renderSavedRR();renderRRPicks();renderEmotionSettings();
+  renderSavedMistakes();renderPicks();renderSavedRR();renderRRPicks();renderEmotionSettings();renderStrategyTabs();renderSharedCapital();
   renderHome();
 })();
 </script>
